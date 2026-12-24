@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-12 Cyber Advisory Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--panel:light-dark(#f3f3f3,#181818);--red:#e4002b;--redtext:light-dark(#c4001f,#ff5a72);--amber:light-dark(#8a5a00,#f2b544)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--redtext)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+header.band{border-top:10px solid var(--ink);padding-bottom:24px}
+.kicker{font-size:14px;color:var(--grey);margin:0 0 12px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 16px;max-width:22ch}
+h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 8px}
+h3{font-weight:700;font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:18px;max-width:62ch}
+nav.scroll{display:flex;gap:18px;border-bottom:1px solid var(--line);padding-block:10px;font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0;border-top:3px solid var(--ink);margin-top:24px}
+.fig{padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
+.fig b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1}
+.fig b.r{color:var(--red)}
+.fig span{display:block;font-size:15px;color:var(--grey);margin-top:6px}
+.chart{margin-top:28px}
+.bars{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));align-items:end;gap:3px;height:170px;border-bottom:2px solid var(--ink)}
+.bars div{background:var(--ink);position:relative;min-height:2px}
+.bars div.hi{background:var(--red)}
+.bars div:hover,.bars div:focus{outline:2px solid var(--red);outline-offset:1px}
+.bars div[data-n="0"]{background:var(--line)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--grey);margin-top:6px}
+.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;white-space:nowrap;pointer-events:none;display:none;z-index:2}
+.bars div:hover .tip,.bars div:focus .tip{display:block}
+.note{font-size:14px;color:var(--grey)}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 32px;border-top:3px solid var(--ink)}
+.week article{padding:16px 0;border-bottom:1px solid var(--line)}
+.week article p{margin:0;font-size:16px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;margin-right:6px;border:1px solid currentColor}
+.tag.kev{color:var(--redtext)}
+.tag.no{color:var(--grey)}
+.alt{background:var(--panel)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:16px 0}
+.controls label{display:flex;flex-direction:column;font-size:14px;color:var(--grey);gap:4px}
+.controls label.ck{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:16px}
+input[type=search],select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+input[type=search]{width:min(340px,100%)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
+button.ghost{background:transparent;color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.count{font-size:15px;color:var(--grey);margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{text-align:left;font-weight:700;font-size:14px;border-bottom:3px solid var(--ink);padding:8px 10px 8px 0;vertical-align:bottom}
+thead th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:32px}
+thead th button:focus-visible{outline:3px solid var(--red)}
+thead th button[aria-sort=ascending]::after{content:"▲";font-size:10px;color:var(--red)}
+thead th button[aria-sort=descending]::after{content:"▼";font-size:10px;color:var(--red)}
+tbody td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+td.date{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.cve{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.prod b{display:block}
+.rel-High{color:var(--redtext);font-weight:700}
+.rel-Medium{color:var(--amber);font-weight:700}
+.rel-Low{color:var(--grey);font-weight:700}
+.sev{white-space:nowrap}
+ol.prio{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink);counter-reset:p}
+ol.prio li{display:grid;grid-template-columns:clamp(48px,8vw,96px) minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line);counter-increment:p}
+ol.prio li::before{content:counter(p);font-stretch:112%;font-weight:800;font-size:clamp(36px,5vw,56px);line-height:.9;color:var(--red)}
+ol.prio p{margin:4px 0 0}
+.msg{border-left:4px solid var(--red);padding:2px 0 2px 12px;margin-top:8px;font-size:15px}
+.inc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:0 32px;border-top:3px solid var(--ink)}
+.inc article{padding:16px 0;border-bottom:1px solid var(--line)}
+.inc .meta{font-size:14px;color:var(--grey);margin:0 0 6px}
+.inc .lesson{font-size:15px;margin-top:6px}
+.inc .local{border-left:6px solid var(--red);padding-left:12px}
+details{border-top:3px solid var(--ink);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{font-size:14px;color:var(--grey)}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}.bars{height:120px;gap:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<p class="kicker">K-12 Cyber Advisory Tracker · Nov 24 to Dec 24, 2026 · updated <span id="updated">Dec 24, 2026</span></p>
+<h1>Exchange's OWA zero-day is still unpatched, and attackers are coming in through edge devices and SIS admin logins</h1>
+<p class="lede">CISA put 73 exploited flaws on its must-patch list in the past month, a record 22 of them on Dec 16. For schools, the month's incidents point to the same few doors: firewalls and VPNs, on-prem Exchange, and admin accounts without MFA.</p>
+<div class="figs">
+<div class="fig"><b class="r">73</b><span>CISA KEV additions found, Nov 24 to Dec 23</span></div>
+<div class="fig"><b>1</b><span>exploited zero-day with no patch yet (Exchange OWA)</span></div>
+<div class="fig"><b>9</b><span>school-sector incidents reported this month</span></div>
+<div class="fig"><b>808</b><span>K-12 orgs MS-ISAC warned about leaked logins last school year</span></div>
+</div>
+<div class="chart" aria-label="CISA KEV additions per day, Nov 24 to Dec 23">
+<div class="bars" id="bars"></div>
+<div class="axis"><span>Nov 24</span><span>Dec 9</span><span>Dec 23</span></div>
+<p class="note">KEV additions per day. Point at a bar for the count. The red bar is Dec 16 (22 added).</p>
+</div>
+</div>
+</header>
+
+<nav class="band scroll" style="padding-block:10px" aria-label="Sections">
+<a href="#week">This week</a><a href="#table">Advisories</a><a href="#incidents">School incidents</a><a href="#priority">Patch priorities</a><a href="#kev">All KEV additions</a><a href="#sources">How this was checked</a>
+</nav>
+
+<section class="band" id="week">
+<div class="wrap">
+<h2>What matters this week</h2>
+<p class="note">Week of Dec 21, 2026, with the items still open from earlier in the month.</p>
+<div class="week">
+<article><h3><span class="tag kev">KEV Dec 22</span>Update school iPads and iPhones to iPadOS/iOS 27.3.1</h3><p>Apple's MobileBackup flaw (CVE-2026-145459) is exploited in targeted attacks. CISA set Dec 25 as the federal deadline, so push 27.3.1 through MDM over the break.</p></article>
+<article><h3><span class="tag kev">KEV Dec 7</span>On-prem Exchange: the OWA zero-day still has no patch</h3><p>CVE-2026-145693 (CVSS 9.3) is not fixed by December's Patch Tuesday. Confirm Microsoft's emergency mitigation is applied on every Exchange SE server. Exchange 2016 and 2019 will never get a fix.</p></article>
+<article class="local"><h3><span class="tag kev">Local</span>Oxnard Union HSD confirmed a data breach on Dec 18</h3><p>Students got threat messages on Dec 4 and systems went offline. The district says student and staff data was accessed; the sender claims to have posted 100 employees' SSNs, which is not confirmed.</p></article>
+<article><h3><span class="tag no">Dec 16</span>Small districts leaked through old PowerSchool admin logins</h3><p>An actor says two-year-old infostealer credentials and no MFA opened Wellsville USD 289 (Kansas) and Huffman High (Alabama). Audit SIS admin accounts and enforce MFA before students return.</p></article>
+<article><h3><span class="tag kev">KEV Dec 16 to 18</span>Firewalls, VPNs and mail gateways are the most exploited this month</h3><p>Cisco ASA/FTD (CVSS 10), Fortinet FortiManager and FortiWeb, PAN-OS SAML, F5 BIG-IP APM and Barracuda ESG all have exploited flaws. Patch, then check for signs of compromise if the device was exposed.</p></article>
+<article><h3><span class="tag no">Dec 23</span>Ransomware claim against Jennings County School</h3><p>The Interlock group posted the school on its leak site on Dec 23. The claim is unverified, but Interlock targeting schools over the break is a reason to watch backups and after-hours logins.</p></article>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="table">
+<div class="wrap">
+<h2>Advisories and exploited vulnerabilities</h2>
+<p>Each row is checked against the source linked in its last column. Sort by any heading.</p>
+<div class="controls">
+<label for="q">Search<input type="search" id="q" placeholder="Vendor, product or CVE"></label>
+<label for="rel">K-12 relevance<select id="rel"><option value="">All</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+<label for="cat">Area<select id="cat"><option value="">All</option></select></label>
+<label class="ck" for="kevonly"><input type="checkbox" id="kevonly">KEV only</label>
+<button type="button" class="ghost" id="reset">Clear filters</button>
+</div>
+<p class="count" id="count"></p>
+<div class="scroll">
+<table class="stack" id="adv">
+<thead><tr>
+<th><button type="button" data-k="date">Date</button></th>
+<th><button type="button" data-k="src">Source</button></th>
+<th><button type="button" data-k="vendor">Product</button></th>
+<th><button type="button" data-k="cve">CVE</button></th>
+<th><button type="button" data-k="sevn">Severity / KEV</button></th>
+<th><button type="button" data-k="reln">K-12 relevance</button></th>
+<th>Recommended action</th>
+<th>Link</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="incidents">
+<div class="wrap">
+<h2>School-sector incidents</h2>
+<p>Reported between Nov 23 and Dec 23, 2026. Claims by attackers are marked as claims.</p>
+<div class="inc" id="inc"></div>
+<p class="note" style="margin-top:16px">Context: the <a href="https://www.route-fifty.com/cybersecurity/2026/11/more-half-schools-suffered-cyber-incident-past-year-report-finds/416972/">CIS, MS-ISAC and CoSN State of K-12 Cybersecurity 2026 report</a> (Nov 2) found 51% of schools had an incident last year, 87% name phishing among their most common, and only 15% regularly test their incident response plan.</p>
+</div>
+</section>
+
+<section class="band alt" id="priority">
+<div class="wrap">
+<h2>Patch priorities for this month</h2>
+<p>Ordered by what is exploited now and how common it is in K-12. Each item has a one-line message that can go into patch-awareness posts.</p>
+<ol class="prio" id="prio"></ol>
+</div>
+</section>
+
+<section class="band" id="kev">
+<div class="wrap">
+<h2>All CISA KEV additions, Nov 24 to Dec 23</h2>
+<details>
+<summary>Show all 73 entries</summary>
+<div class="scroll">
+<table class="stack" id="kevt">
+<thead><tr><th>Added</th><th>CVE</th><th>Vendor and product</th><th>Checked against</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</details>
+</div>
+</section>
+
+<footer class="band" id="sources">
+<div class="wrap">
+<h2 style="color:var(--ink)">How this was checked</h2>
+<p>CISA's website turned away the browser used to build this page, so KEV entries for Nov 24, 25 and 27 and Dec 9, 11, 15 and 16 are checked against CISA's own email bulletins on GovDelivery. Entries for other December dates are checked against an independent KEV tracker and, where named, news coverage. Federal due dates apply to US civilian agencies under BOD 22-01; they are shown as a sense of urgency, not a school deadline.</p>
+<p>Vendor details, versions and CVSS scores come from the articles linked in each row. Where two sources gave different totals for December's Patch Tuesday (1,329 and 1,541 CVEs), this page uses SecurityWeek's count of 1,329 in Microsoft's own products.</p>
+<p>Not found in this window: a new FBI/IC3 public service announcement aimed at schools, and a new K12 SIX public advisory.</p>
+</div>
+</footer>
+
+<script type="application/json" id="data-adv">
+[
+{"date":"2026-12-07","src":"Microsoft / CISA KEV","vendor":"Microsoft","product":"Exchange Server SE, 2016, 2019 (OWA)","cat":"Email and Microsoft 365","cve":"CVE-2026-145693","sev":"Critical, CVSS 9.3","kev":"KEV Dec 7","rel":"High","why":"Many districts and county offices still run on-prem or hybrid Exchange.","action":"No patch yet. Confirm the emergency mitigation is applied (Get-ExchangeServer | fl Name,MitigationsApplied,MitigationsBlocked) or run EOMT on servers without the mitigation service. Plan off 2016/2019, which will not be fixed.","link":"https://bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks","ltext":"BleepingComputer"},
+{"date":"2026-12-09","src":"CISA KEV","vendor":"Microsoft","product":".NET Framework (ASP.NET)","cat":"Windows and servers","cve":"CVE-2026-142748","sev":"Critical, CVSS 9.8","kev":"KEV Dec 9, ransomware use","rel":"High","why":"ASP.NET runs many on-prem web apps, portals and finance systems.","action":"Install the December .NET Framework updates and restart. This is the one KEV entry this month flagged for known ransomware use.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d","ltext":"CISA bulletin"},
+{"date":"2026-12-10","src":"Microsoft out-of-band / CISA KEV","vendor":"Microsoft","product":"Internet Information Services (IIS)","cat":"Windows and servers","cve":"CVE-2026-105519","sev":"Critical, CVSS 8.1","kev":"KEV Dec 10","rel":"High","why":"IIS hosts SIS front ends, payroll and HR portals in many offices.","action":"Install the out-of-band update (KB5143580 Server 2025, KB5143584 Server 2022, KB5143582 Server 2019, KB5143581 Server 2016) plus the .NET update. Patch internet-facing servers first; check for web shells and rotate ASP.NET machine keys if compromise is suspected.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-08","src":"Microsoft Patch Tuesday","vendor":"Microsoft","product":"Windows Kerberos","cat":"Windows and servers","cve":"CVE-2026-132566","sev":"Critical, CVSS 9.8","kev":"Not KEV","rel":"High","why":"Affects every Active Directory domain controller until patched.","action":"Install December updates on domain controllers first. Not exploited, per Microsoft.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-08","src":"Microsoft Patch Tuesday","vendor":"Microsoft","product":"Windows Narrator (lock screen)","cat":"Student and staff devices","cve":"CVE-2026-135312","sev":"Publicly disclosed","kev":"Not KEV","rel":"Medium","why":"Shared and student Windows devices are in physical reach of many people.","action":"Install December cumulative updates. The flaw lets someone with physical access bypass sign-in from the lock screen; Microsoft rates exploitation less likely.","link":"https://securityweek.com/microsofts-december-patches-fix-1300-flaws-but-not-the-exchange-zero-day","ltext":"SecurityWeek"},
+{"date":"2026-12-16","src":"CISA KEV","vendor":"Microsoft","product":"Windows HTTP.sys","cat":"Windows and servers","cve":"CVE-2026-145705","sev":"Out-of-bounds read","kev":"KEV Dec 16","rel":"Medium","why":"HTTP.sys sits under IIS and other Windows web services.","action":"Covered by current Windows updates; confirm servers are current.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52","ltext":"CISA bulletin"},
+{"date":"2026-12-16","src":"CISA KEV / InfraTrust","vendor":"Cisco","product":"Secure Firewall ASA and FTD (remote access VPN)","cat":"Firewalls and VPN","cve":"CVE-2026-131524","sev":"Critical, CVSS 10.0","kev":"KEV Dec 16","rel":"High","why":"ASA and FTD are common district and county firewalls and VPNs.","action":"Run Cisco's Software Checker: some later hotfix builds (9.18.4.135, 9.20.4.235) are still affected. Treat devices exposed before patching as possibly compromised and rotate VPN credentials.","link":"https://pulse.infra-trust.org/december-2026/","ltext":"InfraTrust Pulse"},
+{"date":"2026-12-10","src":"Fortinet / CISA KEV","vendor":"Fortinet","product":"FortiManager and FortiAnalyzer","cat":"Firewalls and VPN","cve":"CVE-2026-147577","sev":"Critical, CVSS 9.6","kev":"KEV Dec 10","rel":"High","why":"FortiGate fleets are widespread in K-12 and are managed from FortiManager.","action":"Upgrade to 8.0.3 or 7.6.9, then rotate managed-device credentials. Fortinet warns the FortiManager database may have been stolen. Keep admin access off the internet.","link":"https://pulse.infra-trust.org/december-2026/","ltext":"InfraTrust Pulse"},
+{"date":"2026-12-16","src":"Fortinet / CISA KEV","vendor":"Fortinet","product":"FortiWeb","cat":"Firewalls and VPN","cve":"CVE-2026-142383","sev":"Critical, CVSS 9.8","kev":"KEV Dec 16","rel":"Medium","why":"Less common in K-12; check whether you run it in front of web apps.","action":"Upgrade to 8.0.6, 7.6.10, 7.4.14 or 7.2.13 and take the management interface off the internet. A honeypot saw attacks within two hours.","link":"https://pulse.infra-trust.org/december-2026/","ltext":"InfraTrust Pulse"},
+{"date":"2026-12-10","src":"Palo Alto Networks / CISA KEV","vendor":"Palo Alto Networks","product":"PAN-OS (SAML sign-on in use)","cat":"Firewalls and VPN","cve":"CVE-2026-0342","sev":"High, CVSS 8.3","kev":"KEV Dec 10","rel":"High","why":"PAN-OS with SAML to Google or Entra is a common school setup.","action":"Install the hotfix for your release; move logins off SAML until it is installed. Cloud NGFW is not affected.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-10","src":"Citrix","vendor":"Citrix","product":"NetScaler ADC, Gateway, SVM, Console","cat":"Firewalls and VPN","cve":"CVE-2026-141110 (+11)","sev":"Critical, CVSS 9.3 to 9.4","kev":"Not KEV","rel":"Medium","why":"Check whether NetScaler fronts your remote access.","action":"Update ADC and Gateway to 14.1-73.64 or 13.1-64.43 (Console 14.1-74.36). Keep management addresses off the internet. The SVM flaw was reported exploited against a decoy.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-09","src":"F5 / CISA KEV","vendor":"F5","product":"BIG-IP APM (VDI profile)","cat":"Firewalls and VPN","cve":"CVE-2026-145717","sev":"Critical, CVSS 9.3","kev":"KEV Dec 9","rel":"Low","why":"Less common in K-12; check whether you run it.","action":"Apply F5's engineering hotfix (K000163963). Check /etc/bigstart/scripts/ for changes and look for outbound SSH from the device.","link":"https://pulse.infra-trust.org/december-2026/","ltext":"InfraTrust Pulse"},
+{"date":"2026-12-17","src":"Barracuda / CISA KEV","vendor":"Barracuda","product":"Email Security Gateway","cat":"Email and Microsoft 365","cve":"CVE-2026-151754","sev":"Critical, CVSS 9.2","kev":"KEV Dec 17","rel":"High","why":"Barracuda ESG appliances are widely used by schools.","action":"Follow Barracuda's ESG advisory now; Barracuda reports a limited number of appliances exploited.","link":"https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html","ltext":"The Hacker News"},
+{"date":"2026-12-09","src":"Cisco / CISA KEV","vendor":"Cisco","product":"Secure Email Gateway","cat":"Email and Microsoft 365","cve":"CVE-2026-131530","sev":"Critical (Cisco rating)","kev":"KEV Dec 9","rel":"Medium","why":"Used for inbound mail filtering by some districts.","action":"Install Anti-Spam engine 3.13.3-118 or later. There is no workaround; check logs.","link":"https://pulse.infra-trust.org/december-2026/","ltext":"InfraTrust Pulse"},
+{"date":"2026-12-22","src":"Apple / CISA KEV","vendor":"Apple","product":"iOS and iPadOS (MobileBackup)","cat":"Student and staff devices","cve":"CVE-2026-145459","sev":"Code execution","kev":"KEV Dec 22","rel":"High","why":"District iPads and staff iPhones.","action":"Push iOS and iPadOS 27.3.1 through MDM. Federal deadline is Dec 25.","link":"https://macdailynews.com/2026/12/23/u-s-cisa-issues-christmas-day-remediation-mandate-for-federal-agencies-to-secure-apple-devices","ltext":"MacDailyNews"},
+{"date":"2026-12-16","src":"CISA KEV","vendor":"Apple","product":"iOS, iPadOS, macOS (older flaws)","cat":"Student and staff devices","cve":"CVE-2022-32793, CVE-2022-26771","sev":"Out-of-bounds write","kev":"KEV Dec 16","rel":"Medium","why":"Old iPads that can no longer update stay exposed.","action":"Find devices stuck on old iPadOS and retire or isolate them.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52","ltext":"CISA bulletin"},
+{"date":"2026-12-17","src":"Google Chrome releases","vendor":"Google","product":"Chrome 159 (desktop, Android)","cat":"Student and staff devices","cve":"CVE-2026-155242","sev":"Critical","kev":"Not KEV","rel":"High","why":"Chrome is the main browser on most school devices.","action":"Update to 159.0.8154.112/.113 (Extended Stable 156.0.8078.159). Not reported exploited.","link":"https://www.esecurityplanet.com/threats/news-chrome-security-update-december-17-2026/","ltext":"eSecurity Planet"},
+{"date":"2026-12-02","src":"Google ChromeOS releases","vendor":"Google","product":"ChromeOS Stable 16868.37.0","cat":"Student and staff devices","cve":"13 fixes (4 critical)","sev":"Critical","kev":"Not KEV","rel":"High","why":"Chromebooks are the main student device in most districts.","action":"In the Google Admin console, check each device's platform version and last sync; follow up on devices that have not checked in, and on pinned or end-of-support devices.","link":"https://www.esecurityplanet.com/trends/news-chromeos-158-chromebook-security-update-december-2026/","ltext":"eSecurity Planet"},
+{"date":"2026-12-16","src":"CISA KEV","vendor":"Google","product":"Chromium (older flaw)","cat":"Student and staff devices","cve":"CVE-2024-3157","sev":"Out-of-bounds write","kev":"KEV Dec 16","rel":"Medium","why":"Matters only for devices on very old Chrome builds.","action":"Confirm no managed browsers are stuck on 2024-era versions.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52","ltext":"CISA bulletin"},
+{"date":"2026-12-07","src":"TeamViewer","vendor":"TeamViewer","product":"TeamViewer (all platforms)","cat":"Remote access","cve":"CVE-2026-125690","sev":"Critical, CVSS 10","kev":"Not KEV","rel":"High","why":"Remote-support tools are common on staff and lab machines.","action":"Update to 15.84.7 (15.64.12 on Windows 7/8) and update the mobile apps. No sign of exploitation, per TeamViewer.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-15","src":"CISA KEV","vendor":"Broadcom VMware","product":"vCenter Server","cat":"Windows and servers","cve":"CVE-2026-123903","sev":"Authentication bypass","kev":"KEV Dec 15","rel":"High","why":"vCenter runs the data centers behind payroll, SIS and ERP.","action":"Patch vCenter and keep its interface on a management network only.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4367536","ltext":"CISA bulletin"},
+{"date":"2026-12-16","src":"CISA KEV","vendor":"Veeam","product":"Service Provider Console","cat":"Backup","cve":"CVE-2026-58072, CVE-2026-58073","sev":"Path traversal, auth bypass","kev":"KEV Dec 16","rel":"Medium","why":"County offices that host backups for districts may run it.","action":"Patch and keep the console off the internet; backups are a ransomware target.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52","ltext":"CISA bulletin"},
+{"date":"2026-12-17","src":"Drupal / CISA KEV","vendor":"Drupal","product":"Drupal core (JSON:API)","cat":"Websites","cve":"CVE-2026-154269","sev":"Missing authorization, CVSS 5.3","kev":"KEV Dec 17","rel":"Medium","why":"Some district and county websites run on Drupal.","action":"Apply SA-CORE-2026-020. Two other Drupal core flaws were added on Nov 24 and Nov 27.","link":"https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html","ltext":"The Hacker News"},
+{"date":"2026-12-16","src":"CISA KEV","vendor":"Apache","product":"Tomcat and HTTP Server","cat":"Windows and servers","cve":"CVE-2023-45648, CVE-2024-38474","sev":"Older flaws now exploited","kev":"KEV Dec 16","rel":"Medium","why":"Bundled inside many vendor appliances and older apps.","action":"Inventory Tomcat and Apache versions, including inside vendor products, and update.","link":"https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52","ltext":"CISA bulletin"},
+{"date":"2026-12-18","src":"CISA KEV","vendor":"Mitel","product":"MiCollab (8 flaws)","cat":"Phones and collaboration","cve":"CVE-2026-146857 (+7)","sev":"SQL and command injection","kev":"KEV Dec 18","rel":"Medium","why":"Check whether your phone system runs MiCollab.","action":"Five more MiCollab flaws were added Nov 25. Mitel had no fix as of Dec 10, only a hardening script; keep MiCollab off the internet.","link":"https://ismalicious.com/cve/kev/2026-12","ltext":"KEV tracker"},
+{"date":"2026-12-09","src":"Ivanti","vendor":"Ivanti","product":"Neurons for ITSM","cat":"IT management","cve":"CVE-2026-126124","sev":"Critical (maximum)","kev":"Not KEV","rel":"Low","why":"Used as a help desk by some larger organizations.","action":"On-prem: install the November 2026 security patch for your version. Cloud was patched by Nov 8. Not exploited, per Ivanti.","link":"https://www.bleepingcomputer.com/news/security/ivanti-warns-of-max-severity-itsm-remote-code-execution-flaw/","ltext":"BleepingComputer"},
+{"date":"2026-12-04","src":"CISA KEV","vendor":"Microsoft","product":"Azure API Management","cat":"Email and Microsoft 365","cve":"CVE-2026-139934","sev":"Critical, CVSS 9.8","kev":"KEV Dec 4","rel":"Low","why":"Only matters if you publish APIs through Azure API Management.","action":"Patched by Microsoft in November; rotate stored and Key Vault secrets if you use the classic tiers.","link":"https://instait.ie/blog/security-alerts-week-7-december-2026.html","ltext":"Instait weekly alerts"},
+{"date":"2026-12-22","src":"CISA KEV","vendor":"ServiceNow","product":"AI Platform","cat":"IT management","cve":"CVE-2026-138442","sev":"Sandbox escape","kev":"KEV Dec 22","rel":"Low","why":"Some state agencies and large districts use ServiceNow.","action":"Confirm your instance is on the fixed release.","link":"https://ismalicious.com/cve/kev/2026-12","ltext":"KEV tracker"}
+]
+</script>
+
+<script type="application/json" id="data-inc">
+[
+{"date":"2026-12-18","name":"Oxnard Union High School District, California (Ventura County)","local":true,"what":"Students received threat messages and staff lost access on Dec 4; parts of the network went offline, including email and Google tools. On Dec 18 the district confirmed student and staff personal data was accessed and acquired, and is arranging a year of credit monitoring. The sender claims to have released 100 employees' Social Security numbers; that claim is not confirmed.","lesson":"Pre-write the ParentSquare and staff notices for attacker messages sent straight to students.","links":[["DysruptionHub, Dec 8","https://dysruptionhub.com/oxnard-union-school-district-cyber-incident/"],["DataBreaches.net, Dec 19","https://databreaches.net/2026/12/19/oxnard-union-confirms-data-breach-two-weeks-after-cyberattack/"]]},
+{"date":"2026-12-23","name":"Jennings County School (jcsc.org)","what":"The Interlock ransomware group listed the school on its leak site on Dec 23, claiming student, parent and staff data was stolen. Unverified.","lesson":"Holiday-break attacks: watch after-hours admin logins and confirm offline backups.","links":[["Ransomware.live","https://www.ransomware.live/id/SmVubmluZ3MgQ291bnR5IFNjaG9vbEBpbnRlcmxvY2s"]]},
+{"date":"2026-12-23","name":"Chicago Public Schools, via former vendor Hazel Health","what":"A breach at Hazel Health, a former CPS telehealth provider, affected about 115,000 current and former students, including names, addresses and health data. It happened after the contract ended.","lesson":"Contracts should require vendors to delete student data when the contract ends, with proof.","links":[["EdFirst Institute","https://www.efinstitute.org/2026/12/data-breach-exposes-info-of-115000-cps-students/"]]},
+{"date":"2026-12-16","name":"Wellsville USD 289 (Kansas) and Huffman High School (Alabama)","what":"PowerSchool SIS data from both was posted on a hacking forum: student names, grades, photos, schedules, parent contacts and some medical notes. The actor claims admin credentials from a two-year-old infostealer log and no MFA got them in, and that one parent paid $150. DataBreaches.net verified the files; the access method is the actor's claim.","lesson":"Disable unused SIS admin accounts, enforce MFA on all of them, and check for staff credentials in infostealer logs.","links":[["DataBreaches.net, Dec 16","https://databreaches.net/2026/12/16/exclusive-two-small-school-districts-hacked-and-leaked-access-allegedly-linked-to-credentials-found-on-infostealer-logs/"]]},
+{"date":"2026-12-12","name":"Highlands School District, Pennsylvania","what":"Found on Dec 4: some computers encrypted and systems taken offline at all schools. Students learned remotely on Dec 14 and 15, with in-person classes expected back Dec 16. The district did not yet know if data was taken.","lesson":"Fully managed Chromebooks and remote learning systems kept classes going while other systems were offline.","links":[["District FAQ, Dec 12","https://resources.finalsite.net/images/v1797113600/goldenramscom/gpgctjjty8rod6tnt1ei/FAQHighlandsSDCybersecurityIncident2026.pdf"]]},
+{"date":"2026-12-09","name":"Parchment Award (Instructure) transcript service","what":"An attacker used a compromised credential and an SSO setup where Validate Signature was turned off to read recently requested transcripts. Boise School District (85 transcripts) and Meridian Technical Charter High School (3) filed notices. Instructure says the flaw was closed by Dec 9.","lesson":"Check every SAML app for signature validation, not only Parchment.","links":[["Open Class Actions, Dec 18","https://openclassactions.com/news/data-breaches/parchment-award-transcript-data-breach-2026.php"]]},
+{"date":"2026-12-07","name":"Jackson-Madison County Schools, Tennessee","what":"Cyber issues reported from Nov 29; on Dec 5 the superintendent confirmed confidential data was released. The board chair called it a ransom attack. More than 13,000 students; scope still unknown on Dec 7.","lesson":"Plan for end-of-course testing and attendance without the network.","links":[["WBBJ, Dec 7","https://www.wbbjtv.com/2026/12/08/cybersecurity-expert-explains-risks-following-school-district-ransomware-attack/"]]},
+{"date":"2026-12-01","name":"Waterbury Public Schools, Connecticut","what":"Ransomware attempt noticed the day before Thanksgiving. Attackers reached about 1,500 accounts, roughly 42% of the district's, and email contents may have been accessed. Systems were shut down; school days saw limited disruption.","lesson":"Officials don't yet know how attackers got in; MFA and sign-in alerts limit how far one stolen login spreads.","links":[["WFSB, Dec 1","https://www.wfsb.com/2026/12/01/waterbury-leaders-release-more-details-school-district-cybersecurity-incident/"]]},
+{"date":"2026-12-23","name":"MySchoolWorx enrollment portal (school software vendor, Florida)","what":"Data stolen from the new-student enrollment portal, found Nov 23: student names, birth dates, Social Security numbers and limited medical information. The vendor retired the portal and reset parent passwords. Schools named so far are private and charter schools in Florida and Texas.","lesson":"Ask enrollment vendors why they collect student SSNs at all.","links":[["DysruptionHub, Dec 23","https://dysruptionhub.com/myschoolworx-enrollment-portal-cyberattack/"]]}
+]
+</script>
+
+<script type="application/json" id="data-prio">
+[
+{"t":"On-prem Exchange: confirm the OWA mitigation today","d":"CVE-2026-145693 is exploited and unpatched. Check MitigationsApplied on every Exchange SE server; schedule the move off Exchange 2016/2019.","m":"If you still run Exchange on-prem, there's an exploited bug with no patch yet. Confirm Microsoft's mitigation is on."},
+{"t":"Firewalls and VPNs: patch, then hunt","d":"Cisco ASA/FTD, Fortinet FortiManager/FortiAnalyzer and FortiWeb, PAN-OS with SAML, Citrix NetScaler. Treat any device that was exposed before patching as possibly compromised and rotate the credentials it held.","m":"Your firewall is your front door. Patch it this week, and change the passwords it stores."},
+{"t":"Windows servers: December updates, IIS out-of-band fix and .NET","d":"The .NET flaw is flagged for ransomware use. Domain controllers first for the Kerberos fix; internet-facing IIS servers first for CVE-2026-105519.","m":"Ransomware crews are using a .NET bug. Install December's Windows and .NET updates on servers before the break ends."},
+{"t":"SIS and SaaS admin accounts: MFA on every one","d":"Disable unused admin accounts in PowerSchool, Aeries, Infinite Campus and Google/Entra; enforce MFA; check staff emails against infostealer and breach data; confirm SAML apps validate signatures.","m":"One old admin password with no MFA was enough to leak two districts' student records. Turn on MFA for every admin login."},
+{"t":"Student and staff devices","d":"iOS/iPadOS 27.3.1 (exploited), Chrome 159, ChromeOS 16868.37.0. Use the Google Admin and MDM inventories to find devices that have not checked in or are past end of support.","m":"Update iPads to 27.3.1 and let Chromebooks restart to finish their update."},
+{"t":"Email gateways and remote-access tools","d":"Barracuda ESG (exploited), Cisco Secure Email Gateway (exploited), TeamViewer 15.84.7 (CVSS 10, not exploited).","m":"Mail filters and remote-support tools are being targeted. Make sure they're on the latest version."},
+{"t":"Websites, backups and phones","d":"Drupal core (three KEV entries this month), Veeam Service Provider Console, Mitel MiCollab (no fix yet; keep it off the internet), VMware vCenter.","m":"Check that your district website, backup console and phone system aren't exposed to the internet."}
+]
+</script>
+
+<script type="application/json" id="data-kev">
+[
+["2026-11-24","CVE-2026-131914","Idunno AntiCsrf","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434032c"],
+["2026-11-24","CVE-2026-132165","Drupal Core","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434032c"],
+["2026-11-24","CVE-2026-132224","Optimizely Web Experimentation","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434032c"],
+["2026-11-25","CVE-2023-25914","Danfoss AK-SM 800A","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2023-25915","Danfoss AK-SM 800A","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2025-41450","Danfoss AK-SM 800A","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-103406","HPE Juniper Session Smart Conductor and Router","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133275","Mitel MiCollab","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133303","Mitel MiCollab","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133311","Mitel MiCollab","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133323","Mitel MiCollab","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133324","Mitel MiCollab","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-25","CVE-2026-133469","Vates Xen Orchestra","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/434222d"],
+["2026-11-27","CVE-2026-120705","OSGeo GeoServer","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"],
+["2026-11-27","CVE-2026-129243","OSGeo GeoServer","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"],
+["2026-11-27","CVE-2026-136716","Drupal Core","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/43452df"],
+["2026-12-03","CVE-2026-87887","Acronis Backup","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-04","CVE-2026-139934","Microsoft Azure API Management","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-07","CVE-2026-145693","Microsoft Exchange Server","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-09","CVE-2026-23871","Meta WhatsApp","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-09","CVE-2026-52910","Linux kernel (BPF reuseport)","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-09","CVE-2026-131530","Cisco Secure Email Gateway","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-09","CVE-2026-142748","Microsoft .NET Framework","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-09","CVE-2026-144435","F5 AI Guardrails and Red Team","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-09","CVE-2026-145717","F5 BIG-IP APM","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/435cb4d"],
+["2026-12-10","CVE-2026-0342","Palo Alto Networks PAN-OS","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-10","CVE-2026-105519","Microsoft IIS","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-10","CVE-2026-136858","JetBrains TeamCity","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-10","CVE-2026-147577","Fortinet FortiManager and FortiAnalyzer","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-11","CVE-2026-140097","Vite","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4361115"],
+["2026-12-15","CVE-2026-123903","Broadcom VMware vCenter Server","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4367536"],
+["2026-12-15","CVE-2026-142119","ONLYOFFICE Workspace","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/4367536"],
+["2026-12-16","CVE-2022-0342","Zyxel multiple firewalls","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2022-26771","Apple multiple products","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2022-32793","Apple multiple products","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2023-45648","Apache Tomcat","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2024-3157","Google Chromium","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2024-25608","Liferay Portal and DXP","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2024-37152","Argo CD","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2024-38474","Apache HTTP Server","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-4123","Grafana","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-4388","Liferay Portal and DXP","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-4576","Liferay Portal and DXP","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-29927","Vercel Next.js","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-46337","ADOdb","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2025-54249","Adobe Experience Manager","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-58072","Veeam Service Provider Console","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-58073","Veeam Service Provider Console","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-41225","F5 BIG-IP","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-86934","Claris FileMaker Server","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-120017","SAP NetWeaver AS ABAP","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-131524","Cisco Secure Firewall ASA and FTD","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-142383","Fortinet FortiWeb","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-16","CVE-2026-145705","Microsoft Windows (HTTP.sys)","CISA bulletin","https://content.govdelivery.com/accounts/USDHSCISA/bulletins/436ab52"],
+["2026-12-17","CVE-2026-133146","Ping Identity PingAM","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-17","CVE-2026-151754","Barracuda Email Security Gateway","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-17","CVE-2026-154269","Drupal core","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-146857","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-146859","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-146868","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-146879","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-146888","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-155111","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-155112","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-155117","Mitel MiCollab","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-152070","Acronis Backup plugin for cPanel and WHM","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-18","CVE-2026-152079","Acronis Backup plugin for cPanel and WHM","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-22","CVE-2026-138442","ServiceNow AI Platform","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-22","CVE-2026-145459","Apple iOS and iPadOS","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-23","CVE-2026-125615","Six Apart Movable Type","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-23","CVE-2026-144980","Six Apart Movable Type","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-23","CVE-2026-156441","Quantum CatDV Server","KEV tracker","https://ismalicious.com/cve/kev/2026-12"],
+["2026-12-23","CVE-2026-156442","Quantum CatDV Server","KEV tracker","https://ismalicious.com/cve/kev/2026-12"]
+]
+</script>
+
+<script>
+{
+const J=id=>JSON.parse(document.getElementById(id).textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const okUrl=u=>/^https:\/\//.test(u)?u:'#';
+const fmt=d=>{const [y,m,da]=d.split('-').map(Number);return new Date(y,m-1,da).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const adv=J('data-adv'),inc=J('data-inc'),prio=J('data-prio'),kev=J('data-kev');
+const relN={High:3,Medium:2,Low:1};
+adv.forEach(r=>{r.reln=relN[r.rel]||0;const c=r.sev.match(/CVSS ([\d.]+)/);r.sevn=(r.kev.startsWith('KEV')?100:0)+(c?parseFloat(c[1]):/Critical/.test(r.sev)?9:5)});
+
+/* KEV per-day chart */
+const counts={};kev.forEach(k=>counts[k[0]]=(counts[k[0]]||0)+1);
+const days=[];const start=new Date(2026,10,24);
+for(let i=0;i<30;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([key,counts[key]||0])}
+const max=Math.max(...days.map(d=>d[1]));
+document.getElementById('bars').innerHTML=days.map(([k,n])=>`<div tabindex="0" data-n="${n}" class="${n===max?'hi':''}" style="height:${n?Math.max(4,n/max*100):1.5}%" aria-label="${esc(fmt(k))}: ${n} added"><span class="tip">${esc(fmt(k))}: ${n} added</span></div>`).join('');
+
+/* Advisory table */
+const cats=[...new Set(adv.map(r=>r.cat))].sort();
+const catSel=document.getElementById('cat');
+catSel.insertAdjacentHTML('beforeend',cats.map(c=>`<option>${esc(c)}</option>`).join(''));
+let sortK='date',sortD=-1;
+const q=document.getElementById('q'),rel=document.getElementById('rel'),ko=document.getElementById('kevonly');
+const tb=document.querySelector('#adv tbody'),cnt=document.getElementById('count');
+function draw(){
+  const s=q.value.trim().toLowerCase();
+  let rows=adv.filter(r=>(!s||[r.vendor,r.product,r.cve,r.src,r.action].join(' ').toLowerCase().includes(s))&&(!rel.value||r.rel===rel.value)&&(!catSel.value||r.cat===catSel.value)&&(!ko.checked||r.kev.startsWith('KEV')));
+  rows.sort((a,b)=>{const x=a[sortK],y=b[sortK];const c=typeof x==='number'?x-y:String(x).localeCompare(String(y));return (c||b.reln-a.reln||b.date.localeCompare(a.date))*sortD});
+  tb.innerHTML=rows.map(r=>`<tr><td class="date">${esc(fmt(r.date))}</td><td>${esc(r.src)}</td><td class="prod"><b>${esc(r.vendor)}</b>${esc(r.product)}</td><td class="cve">${esc(r.cve)}</td><td class="sev">${esc(r.sev)}<br><span class="tag ${r.kev.startsWith('KEV')?'kev':'no'}">${esc(r.kev)}</span></td><td><span class="rel-${esc(r.rel)}">${esc(r.rel)}</span><br>${esc(r.why)}</td><td>${esc(r.action)}</td><td><a href="${esc(okUrl(r.link))}">${esc(r.ltext)}</a></td></tr>`).join('');
+  cnt.textContent=`Showing ${rows.length} of ${adv.length} advisories`;
+  document.querySelectorAll('#adv thead button').forEach(b=>b.setAttribute('aria-sort',b.dataset.k===sortK?(sortD>0?'ascending':'descending'):'none'));
+}
+document.querySelectorAll('#adv thead button').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;if(k===sortK)sortD=-sortD;else{sortK=k;sortD=(k==='src'||k==='vendor'||k==='cve')?1:-1}draw()}));
+[q,rel,catSel,ko].forEach(el=>el.addEventListener('input',draw));
+ko.addEventListener('change',draw);
+document.getElementById('reset').addEventListener('click',()=>{q.value='';rel.value='';catSel.value='';ko.checked=false;draw()});
+draw();
+
+/* Incidents */
+inc.sort((a,b)=>b.date.localeCompare(a.date));
+document.getElementById('inc').innerHTML=inc.map(i=>`<article class="${i.local?'local':''}"><p class="meta">${esc(fmt(i.date))}${i.local?' · Ventura County':''}</p><h3>${esc(i.name)}</h3><p>${esc(i.what)}</p><p class="lesson"><b>Takeaway:</b> ${esc(i.lesson)}</p><p class="note">${i.links.map(l=>`<a href="${esc(okUrl(l[1]))}">${esc(l[0])}</a>`).join(' · ')}</p></article>`).join('');
+
+/* Priorities */
+document.getElementById('prio').innerHTML=prio.map(p=>`<li><div><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><p class="msg">${esc(p.m)}</p></div></li>`).join('');
+
+/* KEV appendix */
+document.querySelector('#kevt tbody').innerHTML=kev.map(k=>`<tr><td class="date">${esc(fmt(k[0]))}</td><td class="cve">${esc(k[1])}</td><td>${esc(k[2])}</td><td><a href="${esc(okUrl(k[4]))}">${esc(k[3])}</a></td></tr>`).join('');
+}
+</script>
+
+</body>
+</html>
