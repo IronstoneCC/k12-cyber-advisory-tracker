@@ -4,4 +4,4 @@ A single-page tracker of actively exploited vulnerabilities, vendor advisories a
 
 - Open `index.html` in any browser; all data is inside the page.
 - Every row links to its source.
-- Coverage: Nov 24 to Dec 27, 2026; updated daily.
+- Coverage: Nov 24 to Dec 28, 2026; updated daily.
